@@ -1,0 +1,6 @@
+{
+  "name": "Jarvis Evolution — Painel K.I.T.T.",
+  "description": "Transforme qualquer tela, tablet ou central multimídia no icônico cockpit da Supermáquina (K.I.T.T.) com Inteligência Artificial por voz, telemetria, câmeras e player MP3.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
