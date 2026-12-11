@@ -8,7 +8,7 @@ interface LicenseModalProps {
 
 const NUBANK_PAYMENT_URL =
   'https://nubank.com.br/cobrar/dx851l/6b1ad658-0029-42d6-9473-6b19eb172cd1';
-const KIT_ACCESS_URL = 'https://www.jarvisevolution.com.br/kit2026';
+const KIT_ACCESS_URL = 'https://www.jarvisevolution.com.br/kitgeral';
 
 type ModalStep = 'form' | 'payment' | 'paid';
 
@@ -96,7 +96,7 @@ export const LicenseModal: React.FC<LicenseModalProps> = ({ open, onClose }) => 
         aria-hidden="true"
         tabIndex={-1}
       >
-        Acessar Kit 2026
+        Acessar Kit Geral
       </a>
 
       <div className="relative w-full max-w-lg rounded-xl bg-[#111722] border border-white/15 p-6 sm:p-7 shadow-2xl">
@@ -267,7 +267,7 @@ export const LicenseModal: React.FC<LicenseModalProps> = ({ open, onClose }) => 
                 onClick={handleConfirmPaid}
                 className="w-full py-3.5 px-5 rounded-lg bg-[#00E5FF] hover:bg-[#3beaff] text-[#05070A] font-bold text-sm tracking-wide transition-colors cursor-pointer"
               >
-                JÁ PAGUEI — LIBERAR ACESSO AO KIT 2026
+                JÁ PAGUEI — LIBERAR MEU ACESSO
               </button>
             </div>
           </div>
@@ -282,7 +282,7 @@ export const LicenseModal: React.FC<LicenseModalProps> = ({ open, onClose }) => 
               </h3>
               <p className="text-sm text-[#94A3B8] mt-2 leading-relaxed">
                 Obrigado, <strong className="text-white">{name}</strong>! Acesse agora a página
-                oficial de liberação do <strong className="text-white">Jarvis Evolution Kit 2026</strong>{' '}
+                oficial de liberação do <strong className="text-white">Jarvis Evolution</strong>{' '}
                 para {device}.
               </p>
             </div>
@@ -293,7 +293,7 @@ export const LicenseModal: React.FC<LicenseModalProps> = ({ open, onClose }) => 
               rel="noopener noreferrer"
               className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-5 rounded-lg bg-[#DFFF00] hover:bg-[#ebff4d] text-[#05070A] font-bold text-sm tracking-wide transition-colors"
             >
-              <span>ACESSAR JARVISEVOLUTION.COM.BR/KIT2026</span>
+              <span>ACESSAR JARVISEVOLUTION.COM.BR/KITGERAL</span>
               <ExternalLink className="w-4 h-4 shrink-0" />
             </a>
 
