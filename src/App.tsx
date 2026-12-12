@@ -5,6 +5,7 @@ import { FeaturesShowcase } from './components/FeaturesShowcase';
 import { VideoDemoSection } from './components/VideoDemoSection';
 import { InteractiveGallery } from './components/InteractiveGallery';
 import { PricingAndFaq } from './components/PricingAndFaq';
+import { SafetyDisclaimer } from './components/SafetyDisclaimer';
 import { Footer } from './components/Footer';
 import { LicenseModal } from './components/LicenseModal';
 
@@ -31,6 +32,7 @@ export default function App() {
         <VideoDemoSection onOpenCheckout={() => setCheckoutOpen(true)} />
         <InteractiveGallery />
         <PricingAndFaq onOpenCheckout={() => setCheckoutOpen(true)} />
+        <SafetyDisclaimer />
       </main>
 
       <Footer

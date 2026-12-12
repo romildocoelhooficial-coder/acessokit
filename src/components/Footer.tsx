@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
-import { Check, Copy, Share2 } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Check, CheckCircle2, Copy, Mail, Share2, ShieldCheck } from 'lucide-react';
+import { LegalConsentState, LegalModal, LegalTab } from './LegalModal';
 
 interface FooterProps {
   showStickyBar: boolean;
@@ -8,6 +9,7 @@ interface FooterProps {
 
 const SHARE_URL = 'https://www.jarvisevolution.com.br/acessokit';
 const SHARE_TEXT = 'Conheça o Jarvis Evolution — O cérebro da Supermáquina (K.I.T.T.) no seu painel!';
+const CONSENT_STORAGE_KEY = 'jarvis_legal_consent_v1';
 
 const WhatsAppLogo: React.FC<{ className?: string }> = ({ className = 'w-4 h-4' }) => (
   <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={className}>
@@ -79,6 +81,65 @@ const SOCIAL_LINKS = [
 
 export const Footer: React.FC<FooterProps> = ({ showStickyBar, onOpenCheckout }) => {
   const [copiedNotice, setCopiedNotice] = useState<string | null>(null);
+  const [legalModalOpen, setLegalModalOpen] = useState(false);
+  const [legalTab, setLegalTab] = useState<LegalTab>('privacidade');
+  const [consent, setConsent] = useState<LegalConsentState>({
+    accepted: false,
+    preferencesCookies: false,
+    acceptedAt: null,
+  });
+
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(CONSENT_STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved) as LegalConsentState;
+        if (typeof parsed.accepted === 'boolean') {
+          setConsent(parsed);
+        }
+      }
+    } catch {
+      // Ignore storage access issues
+    }
+  }, []);
+
+  const persistConsent = (next: LegalConsentState) => {
+    setConsent(next);
+    try {
+      window.localStorage.setItem(CONSENT_STORAGE_KEY, JSON.stringify(next));
+    } catch {
+      // Ignore storage access issues
+    }
+  };
+
+  const handleAcceptAll = () => {
+    persistConsent({
+      accepted: true,
+      preferencesCookies: true,
+      acceptedAt: new Date().toLocaleDateString('pt-BR'),
+    });
+  };
+
+  const handleSaveEssentialOnly = () => {
+    persistConsent({
+      accepted: true,
+      preferencesCookies: false,
+      acceptedAt: new Date().toLocaleDateString('pt-BR'),
+    });
+  };
+
+  const handleRevokeConsent = () => {
+    persistConsent({
+      accepted: false,
+      preferencesCookies: false,
+      acceptedAt: null,
+    });
+  };
+
+  const openLegal = (tab: LegalTab) => {
+    setLegalTab(tab);
+    setLegalModalOpen(true);
+  };
 
   const copyReferralLink = async (label: string) => {
     try {
@@ -92,7 +153,7 @@ export const Footer: React.FC<FooterProps> = ({ showStickyBar, onOpenCheckout })
 
   return (
     <>
-      <footer className="bg-[#05070A] py-10 pb-20 sm:pb-12">
+      <footer className="bg-[#05070A] py-10 pb-20 sm:pb-16">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
           <div>
             <span className="font-display text-lg font-bold tracking-wider text-white">
@@ -169,6 +230,98 @@ export const Footer: React.FC<FooterProps> = ({ showStickyBar, onOpenCheckout })
           </div>
         </div>
 
+        {/* LGPD Legal Links, SAC Contact & Consent Acceptance */}
+        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 mt-6 pt-6 border-t border-white/10 space-y-4">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs">
+              <button
+                type="button"
+                onClick={() => openLegal('privacidade')}
+                className="text-[#94A3B8] hover:text-white underline underline-offset-4 transition-colors cursor-pointer whitespace-nowrap"
+              >
+                Política de Privacidade (LGPD)
+              </button>
+              <button
+                type="button"
+                onClick={() => openLegal('termos')}
+                className="text-[#94A3B8] hover:text-white underline underline-offset-4 transition-colors cursor-pointer whitespace-nowrap"
+              >
+                Termos de Uso
+              </button>
+              <button
+                type="button"
+                onClick={() => openLegal('cookies')}
+                className="text-[#94A3B8] hover:text-white underline underline-offset-4 transition-colors cursor-pointer whitespace-nowrap"
+              >
+                Política de Cookies
+              </button>
+              <a
+                href="mailto:sac@jarvisevolution.com.br"
+                className="inline-flex items-center gap-1.5 text-[#00E5FF] hover:text-white transition-colors whitespace-nowrap"
+              >
+                <Mail className="w-3.5 h-3.5 shrink-0" />
+                <span>sac@jarvisevolution.com.br/kitgeral</span>
+              </a>
+            </div>
+
+            {/* Inline LGPD / Cookies Consent Control */}
+            <div className="flex flex-wrap items-center gap-3 text-xs">
+              {consent.accepted ? (
+                <div className="flex flex-wrap items-center gap-3">
+                  <span className="inline-flex items-center gap-1.5 text-[#DFFF00]">
+                    <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                    <span>
+                      Termos, Privacidade (LGPD) e Cookies aceitos
+                      {consent.acceptedAt ? ` (${consent.acceptedAt})` : ''}
+                    </span>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => openLegal('cookies')}
+                    className="text-[#94A3B8] hover:text-white underline underline-offset-4 cursor-pointer whitespace-nowrap"
+                  >
+                    Gerenciar aceite
+                  </button>
+                </div>
+              ) : (
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <span className="inline-flex items-center gap-1.5 text-[#94A3B8]">
+                    <ShieldCheck className="w-3.5 h-3.5 text-[#00E5FF] shrink-0" />
+                    <span>Aceite de Privacidade (LGPD), Termos e Cookies:</span>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={handleAcceptAll}
+                    className="px-3 py-1.5 rounded-md bg-[#00E5FF]/15 hover:bg-[#00E5FF]/25 border border-[#00E5FF]/60 text-[#00E5FF] font-semibold transition-colors cursor-pointer whitespace-nowrap"
+                  >
+                    Aceitar tudo
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => openLegal('privacidade')}
+                    className="px-3 py-1.5 rounded-md bg-[#0B0F17] hover:bg-[#111722] border border-white/15 text-[#94A3B8] hover:text-white transition-colors cursor-pointer whitespace-nowrap"
+                  >
+                    Ler e configurar
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+
+          <p className="text-[11px] text-[#94A3B8]/80 leading-relaxed">
+            Em conformidade com a Lei Geral de Proteção de Dados (Lei nº 13.709/2018), Marco Civil
+            da Internet (Lei nº 12.965/2014) e Código de Defesa do Consumidor (Lei nº 8.078/1990).
+            Atendimento ao titular de dados e suporte oficial:{' '}
+            <a
+              href="mailto:sac@jarvisevolution.com.br"
+              className="text-white/90 hover:text-[#00E5FF] underline underline-offset-2"
+            >
+              sac@jarvisevolution.com.br/kitgeral
+            </a>
+            .
+          </p>
+        </div>
+
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 mt-6 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-[#94A3B8]">
           <span>© {new Date().getFullYear()} Jarvis Evolution. Todos os direitos reservados.</span>
           <span>Licença anual única · R$ 57,00/ano</span>
@@ -224,6 +377,16 @@ export const Footer: React.FC<FooterProps> = ({ showStickyBar, onOpenCheckout })
           </div>
         </div>
       )}
+
+      <LegalModal
+        open={legalModalOpen}
+        initialTab={legalTab}
+        consent={consent}
+        onAcceptAll={handleAcceptAll}
+        onSaveEssentialOnly={handleSaveEssentialOnly}
+        onRevokeConsent={handleRevokeConsent}
+        onClose={() => setLegalModalOpen(false)}
+      />
     </>
   );
 };
